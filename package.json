@@ -1,6 +1,6 @@
 {
   "name": "zentials",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Essential method for eazier your code",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
