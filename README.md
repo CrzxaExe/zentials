@@ -1,5 +1,9 @@
 # Zentials
 
+[![npm version](https://img.shields.io/npm/v/zentials.svg)](https://www.npmjs.com/package/zentials)
+[![npm downloads](https://img.shields.io/npm/dm/zentials.svg)](https://www.npmjs.com/package/zentials)
+[![license](https://img.shields.io/npm/l/zentials.svg)](https://github.com/CrzxaExe/zentials/blob/main/LICENSE)
+
 Zentials is a lightweight utility library for JavaScript and TypeScript, with handy formatting and value-generation functions.
 
 The package supports ESM and CommonJS and includes TypeScript declarations. You can download and install it from npm:
@@ -110,6 +114,27 @@ fmt.currency(500_000_000);
 // "0.5B"
 ```
 
+#### `fmt.bytes(value, decimals?)`
+
+Formats a number of bytes into a human-readable size. Uses 1024 as the base (1 KB = 1024 B) and trims trailing zeros. `decimals` defaults to `2`.
+
+```ts
+fmt.bytes(0);
+// "0 B"
+
+fmt.bytes(512);
+// "512 B"
+
+fmt.bytes(1024);
+// "1 KB"
+
+fmt.bytes(1536);
+// "1.5 KB"
+
+fmt.bytes(1_500_000);
+// "1.43 MB"
+```
+
 #### `fmt.capitalize(text, isEach?)`
 
 Capitalizes the first letter. Set `isEach` to `true` to capitalize every word.
@@ -166,6 +191,50 @@ fmt.customTime(new Date("2026-12-03T15:12:30"), "%DD, %dd %MM %YYYY %hh:%mm:%ss"
 // "Thu, 03 Dec 2026 15:12:30"
 ```
 
+#### `fmt.timeAgo(time, options?)`
+
+Formats a date, timestamp, or date string relative to now. Accepts a `Date`, a number of milliseconds, or a date string.
+
+| Style | Output |
+|---|---|
+| `long` (default) | `"5 hours ago"` |
+| `short` | `"5 hr ago"` |
+| `compact` | `"5h"` |
+
+Past times end with `ago`, future times start with `in`, and durations under one second show milliseconds in `compact` style.
+
+```ts
+fmt.timeAgo(Date.now() - 4_000);
+// "4 seconds ago"
+
+fmt.timeAgo(Date.now() - 5 * 3_600_000);
+// "5 hours ago"
+
+fmt.timeAgo(Date.now() - 4_000, { style: "short" });
+// "4 sec ago"
+
+fmt.timeAgo(Date.now() - 5 * 3_600_000, { style: "compact" });
+// "5h"
+
+fmt.timeAgo(Date.now() - 5 * 86_400_000, { style: "compact" });
+// "5d"
+
+fmt.timeAgo(Date.now() - 5, { style: "compact" });
+// "5ms"
+
+fmt.timeAgo(Date.now() + 2 * 3_600_000);
+// "in 2 hours"
+```
+
+Use `options.now` to set a fixed reference time, which is useful in tests:
+
+```ts
+fmt.timeAgo(new Date("2026-12-01T10:00:00Z"), {
+  now: new Date("2026-12-01T12:00:00Z"),
+});
+// "2 hours ago"
+```
+
 #### `fmt.parseQuote(text)`
 
 Returns all text found between double quotes.
@@ -204,28 +273,6 @@ cloned.profile.name = "Jane";
 
 console.log(original.profile.name); // "John"
 console.log(cloned.profile.name);   // "Jane"
-```
-
-## Building from source
-
-To build the package locally:
-
-```bash
-npm install
-npm run build
-```
-
-The build command:
-
-- Creates ESM and CommonJS bundles in the `dist` directory.
-- Generates TypeScript declarations.
-- Generates source maps.
-- Copies the declarations to `dist/index.d.cts` for CommonJS support.
-
-To build the package and create an npm tarball:
-
-```bash
-npm run rebuild
 ```
 
 ## License

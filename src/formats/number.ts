@@ -25,3 +25,46 @@ export function currency(value: number): string {
 
   return result;
 }
+
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB", "PB", "EB"] as const;
+
+/**
+ * Format a number into a human-readable byte size.
+ *
+ * Uses 1024 as the base (1 KB = 1024 B) and trims trailing zeros.
+ *
+ * @param value - Size in bytes
+ * @param decimals - Maximum decimal places (default: 2)
+ * @returns Formatted byte size
+ *
+ * @example
+ * ```ts
+ * console.log(zen.fmt.bytes(0)); // 0 B
+ * console.log(zen.fmt.bytes(512)); // 512 B
+ * console.log(zen.fmt.bytes(1024)); // 1 KB
+ * console.log(zen.fmt.bytes(1536)); // 1.5 KB
+ * console.log(zen.fmt.bytes(1_500_000)); // 1.43 MB
+ * ```
+ */
+export function bytes(value: number, decimals: number = 2): string {
+  if (!Number.isFinite(value)) return "0 B";
+
+  const sign = value < 0 ? "-" : "";
+  let size = Math.abs(value);
+  let unit = 0;
+
+  while (size >= 1024 && unit < BYTE_UNITS.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+
+  const places = Number.isFinite(decimals)
+    ? Math.min(10, Math.max(0, Math.trunc(decimals)))
+    : 2;
+
+  const [whole, fraction] = size.toFixed(places).split(".");
+  const trimmed = fraction?.replace(/0+$/, "");
+  const number = trimmed ? `${whole}.${trimmed}` : whole;
+
+  return `${sign}${number} ${BYTE_UNITS[unit]}`;
+}

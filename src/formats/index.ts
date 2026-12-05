@@ -1,9 +1,11 @@
 export * from "./string";
 export * from "./number";
 export * from "./print";
+export * from "./time";
 import * as string from "./string";
 import * as number from "./number";
 import * as print from "./print";
+import * as time from "./time";
 
 type Formatters = {
   /**
@@ -55,6 +57,23 @@ type Formatters = {
    * ```
    */
   currency: typeof number.currency;
+  /**
+   * Format a number into a human-readable byte size
+   *
+   * Uses 1024 as the base (1 KB = 1024 B).
+   *
+   * @param value - Size in bytes
+   * @param decimals - Maximum decimal places (default: 2)
+   * @returns Formatted byte size
+   *
+   * @example
+   * ```ts
+   * console.log(zen.fmt.bytes(1024)); // 1 KB
+   * console.log(zen.fmt.bytes(1536)); // 1.5 KB
+   * console.log(zen.fmt.bytes(1_500_000)); // 1.43 MB
+   * ```
+   */
+  bytes: typeof number.bytes;
   /**
    * Capitalize a string
    *
@@ -129,6 +148,26 @@ type Formatters = {
    */
   customTime: typeof string.customTime;
   /**
+   * Format a past or future time relative to now
+   *
+   * Available styles:
+   * - `long`: "4 seconds ago", "5 hours ago"
+   * - `short`: "4 sec ago", "5 hr ago"
+   * - `compact`: "5ms", "5h", "5d"
+   *
+   * @param time - Date, timestamp, or date string
+   * @param options - Output style and reference time
+   * @returns Relative time string
+   *
+   * @example
+   * ```ts
+   * console.log(zen.fmt.timeAgo(Date.now() - 4_000)); // 4 seconds ago
+   * console.log(zen.fmt.timeAgo(Date.now() - 5 * 3_600_000, { style: "short" })); // 5 hr ago
+   * console.log(zen.fmt.timeAgo(Date.now() - 5 * 86_400_000, { style: "compact" })); // 5d
+   * ```
+   */
+  timeAgo: typeof time.timeAgo;
+  /**
    * Parse quote text in the strings
    *
    * @param text - Input string
@@ -148,6 +187,7 @@ const fmt: Formatters = {
   ...string,
   ...number,
   ...print,
+  ...time,
 }
 
 export default fmt;
