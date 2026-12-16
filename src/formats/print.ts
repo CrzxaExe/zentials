@@ -1,6 +1,14 @@
 type FormatValue =
   string | number | boolean | bigint | null | undefined | object;
 
+function isTemplateStringsArray(x: unknown): x is TemplateStringsArray {
+  return (
+    Array.isArray(x) &&
+    "raw" in x &&
+    Array.isArray((x as TemplateStringsArray).raw)
+  );
+}
+
 // @removeComments: false
 /**
  * String smart formater
@@ -132,4 +140,43 @@ export function sprintf(format: string, ...args: FormatValue[]): string {
 
     return match;
   });
+}
+
+/**
+ * Tagged template formater (same rules as {@link sprintf}).
+ *
+ * Interpolated values are passed in order: `` sprintTag`Hi ${name}` `` is equivalent to
+ * `sprintf("Hi {}", name)`.
+ *
+ * @example
+ * ```ts
+ * const name = "World";
+ * sprintTag`Hello ${name}!`; // "Hello World!"
+ * sprintTag`Value: ${3.14:.2f}`; // "Value: 3.14"
+ * ```
+ */
+export function sprintTag(
+  parts: TemplateStringsArray,
+  ...values: FormatValue[]
+): string {
+  const format = parts.reduce((acc, part, i) => {
+    return acc + part + (i < values.length ? "{}" : "");
+  }, "");
+  return sprintf(format, ...values);
+}
+
+/**
+ * Format using {@link sprintf}, or act as a tagged template when used as `sprint`tag``.
+ *
+ * - Tagged: `` sprint`Hi ${n}` `` -> `sprintf("Hi {}", n)`
+ * - Call: `sprint("Hi {}", n)`
+ */
+export function sprint(
+  formatOrParts: string | TemplateStringsArray,
+  ...args: FormatValue[]
+): string {
+  if (isTemplateStringsArray(formatOrParts)) {
+    return sprintTag(formatOrParts, ...args);
+  }
+  return sprintf(formatOrParts, ...args);
 }

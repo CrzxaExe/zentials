@@ -9,71 +9,32 @@ import * as time from "./time";
 
 type Formatters = {
   /**
-   * String smart formater
+   * Tagged or call form: auto-detects tagged template vs normal call.
    *
-   * Smartly format string to replace each {} value,by parameters order.
-   * It can access data inside object, format number, get value name and the value type
-   *
-   * ```text
-   * format
-   * {}             = acces value
-   * {?}            = type of value
-   * {=?}           = display variable name and the value
-   * {.<number>f}   = float format
-   * {<name>|...}   = access inner object
-   * ```
-   *
-   * @param format - Format string
-   * @param args - Variables to parse
-   * @returns String formated
-   *
-   * @example
-   * ```ts
-   * const obj = { name: "John Doe", age: 21 };
-   * const test = { outer: { inner: 2 } };
-   *
-   * console.log(zen.fmt.sprintf("{} there", "hello")); // hello there
-   * console.log(zen.fmt.sprintf("Number is {}", 3)); // Number is 3
-   * console.log(zen.fmt.sprintf("Type is {?}", 3)); // Type is number
-   * console.log(zen.fmt.sprintf("Value: {.2f}", 3)); // 3.00
-   * console.log(zen.fmt.sprintf("Type is {}", obj)); // { name: "John Doe", age: 21 }
-   * console.log(zen.fmt.sprintf("Type is {name}", obj)); // John Doe
-   * console.log(zen.fmt.sprintf("Type is {outer|inner}", test)); // 2
-   * console.log(zen.fmt.sprintf("Type is {=?}", test)); // test = { outer: { inner: 2 }}
-   * ```
+   * - Tagged: `sprint\`Hi ${name}\``
+   * - Call: `sprint("Hi {}", name)`
+   */
+  sprint: typeof print.sprint;
+  /**
+   * Tagged template formater (same rules as {@link sprintf}).
+   */
+  sprintTag: typeof print.sprintTag;
+  /**
+   * String smart formater (call form).
    */
   sprintf: typeof print.sprintf;
   /**
    * Modern currency format, such as 1.0K, 0.5K, 10M and more
-   *
-   * @param value - Amount
-   * @returns Currency format
-   *
-   * @example
-   * ```ts
-   * console.log(zen.fmt.currency(500)); // 0.5K
-   * console.log(zen.fmt.currency(5_000)); // 5.0K
-   * console.log(zen.fmt.currency(500_000)); // 0.5M
-   * ```
    */
   currency: typeof number.currency;
   /**
-   * Format a number into a human-readable byte size
-   *
-   * Uses 1024 as the base (1 KB = 1024 B).
-   *
-   * @param value - Size in bytes
-   * @param decimals - Maximum decimal places (default: 2)
-   * @returns Formatted byte size
-   *
-   * @example
-   * ```ts
-   * console.log(zen.fmt.bytes(1024)); // 1 KB
-   * console.log(zen.fmt.bytes(1536)); // 1.5 KB
-   * console.log(zen.fmt.bytes(1_500_000)); // 1.43 MB
-   * ```
+   * Format a number into a human-readable byte size (base 1024).
    */
   bytes: typeof number.bytes;
+  /**
+   * Format a phone number by grouping digits (default 4-4-4...).
+   */
+  phoneNumber: typeof number.phoneNumber;
   /**
    * Capitalize a string
    *

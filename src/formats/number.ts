@@ -68,3 +68,43 @@ export function bytes(value: number, decimals: number = 2): string {
 
   return `${sign}${number} ${BYTE_UNITS[unit]}`;
 }
+
+export interface PhoneNumberOptions {
+  /** Separator between digit groups (default: "-"). */
+  separator?: string;
+}
+
+/**
+ * Format a phone number string/number by grouping digits.
+ *
+ * Non-digit characters are removed. Digits are grouped from the start as `4-4-4-...`
+ * (or using the given separator). For typical 10–13 digit numbers this gives
+ * readable forms like `0812-3456-7890`.
+ *
+ * @param input - Phone number input (digits, spaces, dashes allowed)
+ * @param options - Formatting options
+ * @returns Formatted phone number string
+ *
+ * @example
+ * ```ts
+ * console.log(zen.fmt.phoneNumber("081234567890")); // "0812-3456-7890"
+ * console.log(zen.fmt.phoneNumber("081234567890", { separator: " " })); // "0812 3456 7890"
+ * console.log(zen.fmt.phoneNumber(6281234567890)); // "6281-2345-6789-0"
+ * ```
+ */
+export function phoneNumber(
+  input: string | number,
+  options: PhoneNumberOptions = {},
+): string {
+  const digits = String(input).replace(/\D/g, "");
+  if (!digits) return "";
+
+  const sep = options.separator ?? "-";
+  const groups: string[] = [];
+
+  for (let i = 0; i < digits.length; i += 4) {
+    groups.push(digits.slice(i, i + 4));
+  }
+
+  return groups.join(sep);
+}

@@ -3,6 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/zentials.svg)](https://www.npmjs.com/package/zentials)
 [![npm downloads](https://img.shields.io/npm/dm/zentials.svg)](https://www.npmjs.com/package/zentials)
 [![license](https://img.shields.io/npm/l/zentials.svg)](https://github.com/CrzxaExe/zentials/blob/main/LICENSE)
+[![Socket Badge](https://badge.socket.dev/npm/package/zentials/0.1.3)](https://badge.socket.dev/npm/package/zentials/0.1.3)
 
 Zentials is a lightweight utility library for JavaScript and TypeScript, with handy formatting and value-generation functions.
 
@@ -17,11 +18,12 @@ npm install zentials
 ### ESM / TypeScript
 
 ```ts
-import zen, { fmt, gen } from "zentials";
+import zen, { fmt, gen, mod, zorm } from "zentials";
 
 console.log(fmt.capitalize("hello world"));
 console.log(gen.randomString(12));
 console.log(zen.fmt.currency(5_000));
+console.log(zorm("hello world").capitalize(true).reverse());
 ```
 
 ### CommonJS
@@ -31,6 +33,25 @@ const zen = require("zentials");
 
 console.log(zen.fmt.reverse("hello"));
 console.log(zen.gen.randomString());
+console.log(zen.mod.zorm(1536).bytes());
+```
+
+## Chaining with `zorm`
+
+`zorm` is a small chaining helper for quick string/number transforms (available as `zorm`, `mod.zorm`, and `zen.mod.zorm`).
+
+For strings, each step returns a new wrapper (immutable chaining). The wrapper string-coerces to the current value, so you can use it directly in logs/templates or call `.value()` / `.toString()`.
+
+```ts
+import { zorm } from "zentials";
+
+zorm("hello world").capitalize(true).reverse(); // "dlroW olleH"
+console.log(zorm("test-aja").reverse().capitalize(true).clean("-")); // "AjaTset"
+zorm("a-b-c").clean(/-/g, " ").value(); // "a b c"
+
+zorm(1536).bytes();     // "1.5 KB"
+zorm(1536).bytes(0);    // "2 KB"
+zorm(5_000).currency(); // "5.0K"
 ```
 
 ## API
@@ -133,6 +154,24 @@ fmt.bytes(1536);
 
 fmt.bytes(1_500_000);
 // "1.43 MB"
+```
+
+#### `fmt.phoneNumber(input, options?)`
+
+Formats a phone number by removing non-digit characters and grouping digits in blocks of 4 (default separator `"-"`). Useful for display formatting.
+
+```ts
+fmt.phoneNumber("081234567890");
+// "0812-3456-7890"
+
+fmt.phoneNumber("081234567890", { separator: " " });
+// "0812 3456 7890"
+
+fmt.phoneNumber(6281234567890);
+// "6281-2345-6789-0"
+
+fmt.phoneNumber("+62 812-3456-7890");
+// "6281-2345-6789-0"
 ```
 
 #### `fmt.capitalize(text, isEach?)`
