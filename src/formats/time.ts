@@ -19,6 +19,27 @@ export interface TimeAgoOptions {
   now?: number | Date;
 }
 
+export type DurationStyle = "short" | "long" | "compact";
+
+export interface DurationOptions {
+  /**
+   * Output style.
+   *
+   * - `short`: `"1m 30s"`
+   * - `long`: `"1 minute 30 seconds"`
+   * - `compact`: `"1m30s"`
+   *
+   * @default "short"
+   */
+  style?: DurationStyle;
+  /**
+   * Maximum number of units to include.
+   *
+   * @default 2
+   */
+  maxUnits?: number;
+}
+
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
@@ -115,4 +136,64 @@ export function timeAgo(
   const text = `${value} ${label}`;
 
   return isFuture ? `in ${text}` : `${text} ago`;
+}
+
+type DurationUnit = {
+  ms: number;
+  short: string;
+  long: string;
+  longPlural: string;
+  compact: string;
+};
+
+const DURATION_UNITS: DurationUnit[] = [
+  { ms: DAY, short: "d", long: "day", longPlural: "days", compact: "d" },
+  { ms: HOUR, short: "h", long: "hour", longPlural: "hours", compact: "h" },
+  { ms: MINUTE, short: "m", long: "minute", longPlural: "minutes", compact: "m" },
+  { ms: SECOND, short: "s", long: "second", longPlural: "seconds", compact: "s" },
+];
+
+/**
+ * Format a millisecond duration into a human-readable string.
+ *
+ * @param ms - Duration in milliseconds (negative becomes absolute)
+ * @param options - Output style and unit count
+ * @returns Formatted duration
+ *
+ * @example
+ * ```ts
+ * duration(90_061); // "1m 30s"
+ * duration(90_061, { style: "long" }); // "1 minute 30 seconds"
+ * duration(90_061, { style: "compact" }); // "1m30s"
+ * duration(3_661_000, { maxUnits: 3 }); // "1h 1m 1s"
+ * ```
+ */
+export function duration(ms: number, options: DurationOptions = {}): string {
+  if (!Number.isFinite(ms)) return "invalid duration";
+  const style = options.style ?? "short";
+  const maxUnits = Math.max(1, Math.trunc(options.maxUnits ?? 2));
+  let remaining = Math.max(0, Math.abs(Math.trunc(ms)));
+
+  const parts: string[] = [];
+  for (const unit of DURATION_UNITS) {
+    if (remaining < unit.ms && parts.length === 0 && unit.ms !== SECOND) continue;
+    if (remaining < unit.ms) continue;
+    const amount = Math.floor(remaining / unit.ms);
+    remaining -= amount * unit.ms;
+
+    if (style === "long") {
+      parts.push(`${amount} ${amount === 1 ? unit.long : unit.longPlural}`);
+    } else {
+      parts.push(`${amount}${style === "compact" ? unit.compact : unit.short}`);
+    }
+
+    if (parts.length >= maxUnits) break;
+  }
+
+  if (parts.length === 0) {
+    if (style === "long") return "0 seconds";
+    return "0s";
+  }
+
+  return style === "compact" ? parts.join("") : parts.join(" ");
 }

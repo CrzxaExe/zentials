@@ -129,6 +129,10 @@ type Formatters = {
    */
   timeAgo: typeof time.timeAgo;
   /**
+   * Format a millisecond duration into a human-readable string.
+   */
+  duration: typeof time.duration;
+  /**
    * Parse quote text in the strings
    *
    * @param text - Input string
@@ -139,6 +143,14 @@ type Formatters = {
    * ```
    */
   parseQuote: typeof string.parseQuote;
+  /**
+   * Mask part of a string, keeping selected start/end characters visible.
+   */
+  mask: typeof string.mask;
+  /**
+   * Truncate a string to a maximum length.
+   */
+  truncate: typeof string.truncate;
 };
 
 /**

@@ -113,3 +113,77 @@ export function customTime(time: number | string | Date, format: string = "%DD, 
 export function parseQuote(text: string): string[] {
   return [...text.matchAll(/"([^"]*)"/g)].map((e) => e[1]!);
 }
+
+export interface MaskOptions {
+  /** Number of characters to keep visible at the start. @default 0 */
+  start?: number;
+  /** Number of characters to keep visible at the end. @default 0 */
+  end?: number;
+  /** Character used for masking. @default "*" */
+  char?: string;
+}
+
+/**
+ * Mask part of a string, keeping selected start/end characters visible.
+ *
+ * Useful for hiding sensitive values like phone numbers or emails.
+ *
+ * @param text - Input string
+ * @param options - Masking options
+ * @returns Masked string
+ *
+ * @example
+ * ```ts
+ * mask("081234567890", { start: 4, end: 4 }); // "0812****7890"
+ * mask("john@example.com", { start: 1, end: 12 }); // "j***********ample.com" (by positions)
+ * mask("secret", { char: "#" }); // "######"
+ * ```
+ */
+export function mask(text: string, options: MaskOptions = {}): string {
+  const chars = [...text];
+  const start = Math.max(0, Math.trunc(options.start ?? 0));
+  const end = Math.max(0, Math.trunc(options.end ?? 0));
+  const char = (options.char ?? "*") || "*";
+  const maskChar = [...char][0] ?? "*";
+
+  if (start + end >= chars.length) return text;
+
+  const middleLength = chars.length - start - end;
+  return (
+    chars.slice(0, start).join("") +
+    maskChar.repeat(middleLength) +
+    chars.slice(chars.length - end).join("")
+  );
+}
+
+/**
+ * Truncate a string to a maximum length.
+ *
+ * If the string exceeds `length`, it is cut and `suffix` is appended.
+ * The returned string will be at most `length` characters (including suffix).
+ *
+ * @param text - Input string
+ * @param length - Maximum length of the result
+ * @param suffix - Suffix to append when truncated (default: "...")
+ * @returns Truncated string
+ *
+ * @example
+ * ```ts
+ * truncate("hello world", 8); // "hello..."
+ * truncate("hello", 10); // "hello"
+ * truncate("hello world", 5, "…"); // "hell…"
+ * ```
+ */
+export function truncate(text: string, length: number, suffix: string = "..."): string {
+  const chars = [...text];
+  const max = Math.max(0, Math.trunc(length));
+
+  if (chars.length <= max) return text;
+  if (max === 0) return "";
+
+  const suffixChars = [...suffix];
+  if (max <= suffixChars.length) return suffixChars.slice(0, max).join("");
+
+  const cut = chars.slice(0, max - suffixChars.length).join("");
+  return cut + suffix;
+}

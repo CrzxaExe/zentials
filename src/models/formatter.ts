@@ -1,5 +1,12 @@
 import { bytes as fmtBytes, currency as fmtCurrency } from "../formats/number.js";
-import { capitalize as fmtCap, clean as fmtClean, reverse as fmtRev } from "../formats/string.js";
+import {
+  capitalize as fmtCap,
+  clean as fmtClean,
+  mask as fmtMask,
+  reverse as fmtRev,
+  truncate as fmtTruncate,
+} from "../formats/string.js";
+import type { MaskOptions } from "../formats/string.js";
 
 /**
  * Chainable string wrapper for quick formatting steps.
@@ -45,6 +52,20 @@ export class ZormString {
    */
   clean(regex: RegExp | string, replacer: string = ""): ZormString {
     return new ZormString(fmtClean(this._value, regex, replacer));
+  }
+
+  /**
+   * Mask part of the string while keeping selected start/end characters visible.
+   */
+  mask(options: MaskOptions = {}): ZormString {
+    return new ZormString(fmtMask(this._value, options));
+  }
+
+  /**
+   * Truncate the string to a maximum length.
+   */
+  truncate(length: number, suffix: string = "..."): ZormString {
+    return new ZormString(fmtTruncate(this._value, length, suffix));
   }
 
   /** Get the current string value. */
